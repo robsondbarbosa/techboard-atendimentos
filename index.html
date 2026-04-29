@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechBoard - Gestão Visual de Atendimentos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --bg-card: #21262d;
+            --bg-hover: #30363d;
+            --accent-primary: #58a6ff;
+            --accent-secondary: #3fb950;
+            --accent-urgent: #f85149;
+            --accent-warning: #d29922;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --border-color: #30363d;
+            --column-width: 320px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 100%;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-primary), #a371f7);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            width: 300px;
+            padding: 8px 16px 8px 40px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            width: 400px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #79b8ff;
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 24px;
+            padding: 12px 24px;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--text-primary);
+            padding: 2px 8px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+        }
+
+        .stat-value.urgent {
+            background: rgba(248, 81, 73, 0.2);
+            color: var(--accent-urgent);
+        }
+
+        /* Board */
+        .board-container {
+            padding: 24px;
+            min-height: calc(100vh - 140px);
+        }
+
+        .board {
+            display: flex;
+            gap: 16px;
+            min-width: max-content;
+        }
+
+        /* Column */
+        .column {
+            width: var(--column-width);
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            max-height: calc(100vh - 180px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .column-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .column-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .column-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .column-dot.backlog { background: var(--text-muted); }
+        .column-dot.progress { background: var(--accent-primary); }
+        .column-dot.review { background: var(--accent-warning); }
+        .column-dot.done { background: var(--accent-secondary); }
+
+        .column-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--bg-tertiary);
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .column-content {
+            padding: 12px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 100px;
+        }
+
+        .column-content.drag-over {
+            background: rgba(88, 166, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .add-card-btn {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            background: transparent;
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .add-card-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 10px;
+            cursor: grab;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .card:hover {
+            border-color: var(--bg-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+            transform: rotate(3deg);
+        }
+
+        .card.urgent {
+            border-left: 4px solid var(--accent-urgent);
+        }
+
+        .card.warning {
+            border-left: 4px solid var(--accent-warning);
+        }
+
+        .card.normal {
+            border-left: 4px solid var(--accent-secondary);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .card-id {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .card-timer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .card-timer.urgent {
+            background: rgba(248, 81, 73, 0.15);
+            color: var(--accent-urgent);
+            animation: pulse 1.5s infinite;
+        }
+
+        .card-timer.warning {
+            background: rgba(210, 153, 34, 0.15);
+            color: var(--accent-warning);
+        }
+
+        .card-timer.normal {
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--accent-secondary);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.4;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .card-tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .card-tag.priority-high {
+            background: rgba(248, 81, 73, 0.15);
+            color: var(--accent-urgent);
+        }
+
+        .card-tag.priority-medium {
+            background: rgba(210, 153, 34, 0.15);
+            color: var(--accent-warning);
+        }
+
+        .card-tag.priority-low {
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--accent-secondary);
+        }
+
+        .card-tag.category {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .card-client {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), #a371f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .card-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .card-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .card-btn.delete:hover {
+            background: rgba(248, 81, 73, 0.2);
+            color: var(--accent-urgent);
+        }
+
+        /* Progress Bar */
+        .sla-progress {
+            margin-bottom: 12px;
+        }
+
+        .sla-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .sla-bar {
+            height: 4px;
+            background: var(--bg-tertiary);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .sla-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* Quick Add */
+        .quick-add {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .quick-add-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 14px;
+            resize: none;
+            outline: none;
+        }
+
+        .quick-add-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Empty State */
+        .empty-column {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* Drag Preview */
+        .drag-preview {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.9;
+            transform: rotate(3deg);
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">
+                    <div class="logo-icon">📋</div>
+                    <div class="logo-text">TechBoard</div>
+                </div>
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" placeholder="Buscar atendimentos..." id="searchInput">
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openModal()">
+                    <span>+</span> Novo Card
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span>Total:</span>
+            <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="stat-item">
+            <span>Urgentes:</span>
+            <span class="stat-value urgent" id="statUrgent">0</span>
+        </div>
+        <div class="stat-item">
+            <span>Em Andamento:</span>
+            <span class="stat-value" id="statProgress">0</span>
+        </div>
+        <div class="stat-item">
+            <span>Concluídos:</span>
+            <span class="stat-value" id="statDone">0</span>
+        </div>
+        <div class="stat-item">
+            <span>Tempo Médio:</span>
+            <span class="stat-value" id="statAvgTime">00:00</span>
+        </div>
+    </div>
+
+    <div class="board-container">
+        <div class="board" id="board">
+            <!-- Columns will be rendered here -->
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Novo Atendimento</h2>
+            </div>
+            <form id="ticketForm" onsubmit="saveTicket(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="ticketId">
+                    <input type="hidden" id="ticketStatus" value="backlog">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Título</label>
+                        <input type="text" class="form-input" id="title" required placeholder="Descreva o problema">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Cliente</label>
+                            <input type="text" class="form-input" id="client" required placeholder="Nome do cliente">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Prioridade</label>
+                            <select class="form-select" id="priority">
+                                <option value="low">Baixa</option>
+                                <option value="medium" selected>Média</option>
+                                <option value="high">Alta</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Categoria</label>
+                            <select class="form-select" id="category">
+                                <option value="hardware">🔧 Hardware</option>
+                                <option value="software">💻 Software</option>
+                                <option value="network">🌐 Rede</option>
+                                <option value="security">🔒 Segurança</option>
+                                <option value="other">📋 Outro</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">SLA (Tempo Limite)</label>
+                            <select class="form-select" id="slaTime">
+                                <option value="30">30 minutos</option>
+                                <option value="60">1 hora</option>
+                                <option value="120" selected>2 horas</option>
+                                <option value="240">4 horas</option>
+                                <option value="480">8 horas</option>
+                                <option value="1440">24 horas</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Descrição</label>
+                        <textarea class="form-textarea" id="description" placeholder="Detalhes adicionais..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        let tickets = JSON.parse(localStorage.getItem('techboard_tickets')) || [];
+        let editingId = null;
+
+        const columns = [
+            { id: 'backlog', title: '⏳ Aguardando', color: 'backlog' },
+            { id: 'progress', title: '🔄 Em Andamento', color: 'progress' },
+            { id: 'review', title: '👀 Em Revisão', color: 'review' },
+            { id: 'done', title: '✅ Concluído', color: 'done' }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBoard();
+            updateStats();
+            setInterval(updateTimers, 1000);
+            
+            // Search
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                renderBoard(e.target.value);
+            });
+        });
+
+        // Update Timers
+        function updateTimers() {
+            const now = Date.now();
+            let changed = false;
+            
+            tickets.forEach(ticket => {
+                if (ticket.status !== 'done') {
+                    const elapsed = Math.floor((now - ticket.startTime) / 1000);
+                    ticket.elapsedTime = elapsed;
+                    
+                    const slaSeconds = ticket.slaTime * 60;
+                    const remaining = slaSeconds - elapsed;
+                    
+                    if (remaining < 0) {
+                        ticket.slaStatus = 'breached';
+                    } else if (remaining < 600) {
+                        ticket.slaStatus = 'urgent';
+                    } else if (remaining < 1800) {
+                        ticket.slaStatus = 'warning';
+                    } else {
+                        ticket.slaStatus = 'normal';
+                    }
+                    changed = true;
+                }
+            });
+            
+            if (changed) {
+                renderBoard();
+                updateStats();
+                saveToStorage();
+            }
+        }
+
+        // Format Time
+        function formatTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function formatRemaining(seconds) {
+            if (seconds < 0) {
+                const abs = Math.abs(seconds);
+                const hours = Math.floor(abs / 3600);
+                const mins = Math.floor((abs % 3600) / 60);
+                return `+${hours}h ${mins}m`;
+            }
+            const hours = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            if (hours > 0) return `${hours}h ${mins}m`;
+            return `${mins}m`;
+        }
+
+        // Get Category Info
+        function getCategoryInfo(category) {
+            const info = {
+                hardware: { icon: '🔧', label: 'Hardware' },
+                software: { icon: '💻', label: 'Software' },
+                network: { icon: '🌐', label: 'Rede' },
+                security: { icon: '🔒', label: 'Segurança' },
+                other: { icon: '📋', label: 'Outro' }
+            };
+            return info[category] || info.other;
+        }
+
+        // Render Board
+        function renderBoard(searchTerm = '') {
+            const board = document.getElementById('board');
+            
+            board.innerHTML = columns.map(col => {
+                let colTickets = tickets.filter(t => t.status === col.id);
+                
+                if (searchTerm) {
+                    const term = searchTerm.toLowerCase();
+                    colTickets = colTickets.filter(t => 
+                        t.title.toLowerCase().includes(term) ||
+                        t.client.toLowerCase().includes(term) ||
+                        t.id.toString().includes(term)
+                    );
+                }
+                
+                // Sort by SLA priority
+                colTickets.sort((a, b) => {
+                    const priority = { breached: 0, urgent: 1, warning: 2, normal: 3 };
+                    if (priority[a.slaStatus] !== priority[b.slaStatus]) {
+                        return priority[a.slaStatus] - priority[b.slaStatus];
+                    }
+                    return b.startTime - a.startTime;
+                });
+                
+                return `
+                    <div class="column" data-column="${col.id}">
+                        <div class="column-header">
+                            <div class="column-title">
+                                <span class="column-dot ${col.color}"></span>
+                                ${col.title}
+                            </div>
+                            <span class="column-count">${colTickets.length}</span>
+                        </div>
+                        <div class="column-content" 
+                             ondrop="drop(event, '${col.id}')" 
+                             ondragover="allowDrop(event)"
+                             ondragenter="dragEnter(event)"
+                             ondragleave="dragLeave(event)">
+                            ${colTickets.map(ticket => renderCard(ticket)).join('')}
+                            ${colTickets.length === 0 ? '<div class="empty-column">Arraste cards aqui</div>' : ''}
+                        </div>
+                        ${col.id === 'backlog' ? `
+                            <div style="padding: 0 12px 12px;">
+                                <button class="add-card-btn" onclick="openModal()">
+                                    <span>+</span> Adicionar Card
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Card
+        function renderCard(ticket) {
+            const slaSeconds = ticket.slaTime * 60;
+            const remaining = slaSeconds - ticket.elapsedTime;
+            const progress = Math.min(100, (ticket.elapsedTime / slaSeconds) * 100);
+            const category = getCategoryInfo(ticket.category);
+            
+            let cardClass = ticket.slaStatus === 'breached' || ticket.slaStatus === 'urgent' ? 'urgent' :
+                           ticket.slaStatus === 'warning' ? 'warning' : 'normal';
+            
+            let timerClass = cardClass;
+            let progressColor = ticket.slaStatus === 'breached' ? 'var(--accent-urgent)' :
+                               ticket.slaStatus === 'warning' ? 'var(--accent-warning)' : 'var(--accent-secondary)';
+            
+            return `
+                <div class="card ${cardClass}" draggable="true" ondragstart="drag(event, '${ticket.id}')" data-id="${ticket.id}">
+                    <div class="card-header">
+                        <span class="card-id">#${ticket.id.toString().slice(-4)}</span>
+                        <span class="card-timer ${timerClass}">
+                            ⏱ ${formatRemaining(remaining)}
+                        </span>
+                    </div>
+                    <div class="card-title">${ticket.title}</div>
+                    <div class="card-meta">
+                        <span class="card-tag priority-${ticket.priority}">
+                            ${ticket.priority === 'high' ? '🔴' : ticket.priority === 'medium' ? '🟡' : '🟢'}
+                            ${ticket.priority === 'high' ? 'Alta' : ticket.priority === 'medium' ? 'Média' : 'Baixa'}
+                        </span>
+                        <span class="card-tag category">
+                            ${category.icon} ${category.label}
+                        </span>
+                    </div>
+                    <div class="sla-progress">
+                        <div class="sla-header">
+                            <span>SLA</span>
+                            <span>${Math.round(progress)}%</span>
+                        </div>
+                        <div class="sla-bar">
+                            <div class="sla-fill" style="width: ${progress}%; background: ${progressColor}"></div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-client">
+                            <div class="card-avatar">${ticket.client.charAt(0).toUpperCase()}</div>
+                            <span>${ticket.client}</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="card-btn" onclick="editTicket('${ticket.id}')" title="Editar">✏️</button>
+                            <button class="card-btn delete" onclick="deleteTicket('${ticket.id}')" title="Excluir">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Drag & Drop
+        let draggedId = null;
+
+        function drag(ev, id) {
+            draggedId = id;
+            ev.dataTransfer.effectAllowed = 'move';
+            ev.target.classList.add('dragging');
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function dragEnter(ev) {
+            ev.preventDefault();
+            const column = ev.target.closest('.column-content');
+            if (column) column.classList.add('drag-over');
+        }
+
+        function dragLeave(ev) {
+            const column = ev.target.closest('.column-content');
+            if (column) column.classList.remove('drag-over');
+        }
+
+        function drop(ev, newStatus) {
+            ev.preventDefault();
+            const column = ev.target.closest('.column-content');
+            if (column) column.classList.remove('drag-over');
+            
+            if (!draggedId) return;
+            
+            const ticket = tickets.find(t => t.id === draggedId);
+            if (ticket && ticket.status !== newStatus) {
+                ticket.status = newStatus;
+                if (newStatus === 'done') {
+                    ticket.endTime = Date.now();
+                }
+                saveToStorage();
+                renderBoard();
+                updateStats();
+            }
+            
+            draggedId = null;
+            document.querySelectorAll('.card.dragging').forEach(c => c.classList.remove('dragging'));
+        }
+
+        // Modal Functions
+        function openModal(status = 'backlog') {
+            editingId = null;
+            document.getElementById('modalTitle').textContent = 'Novo Atendimento';
+            document.getElementById('ticketForm').reset();
+            document.getElementById('ticketId').value = '';
+            document.getElementById('ticketStatus').value = status;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        // Save Ticket
+        function saveTicket(e) {
+            e.preventDefault();
+            
+            const ticketData = {
+                title: document.getElementById('title').value,
+                client: document.getElementById('client').value,
+                priority: document.getElementById('priority').value,
+                category: document.getElementById('category').value,
+                slaTime: parseInt(document.getElementById('slaTime').value),
+                description: document.getElementById('description').value,
+            };
+            
+            if (editingId) {
+                const ticket = tickets.find(t => t.id === editingId);
+                if (ticket) {
+                    Object.assign(ticket, ticketData);
+                }
+            } else {
+                const newTicket = {
+                    id: Date.now().toString(),
+                    ...ticketData,
+                    status: document.getElementById('ticketStatus').value,
+                    startTime: Date.now(),
+                    elapsedTime: 0,
+                    slaStatus: 'normal'
+                };
+                tickets.push(newTicket);
+            }
+            
+            saveToStorage();
+            closeModal();
+            renderBoard();
+            updateStats();
+        }
+
+        // Edit Ticket
+        function editTicket(id) {
+            const ticket = tickets.find(t => t.id === id);
+            if (!ticket) return;
+            
+            editingId = id;
+            document.getElementById('modalTitle').textContent = 'Editar Atendimento';
+            document.getElementById('ticketId').value = id;
+            document.getElementById('title').value = ticket.title;
+            document.getElementById('client').value = ticket.client;
+            document.getElementById('priority').value = ticket.priority;
+            document.getElementById('category').value = ticket.category;
+            document.getElementById('slaTime').value = ticket.slaTime;
+            document.getElementById('description').value = ticket.description || '';
+            document.getElementById('ticketStatus').value = ticket.status;
+            
+            document.getElementById('modal').classList.add('active');
+        }
+
+        // Delete Ticket
+        function deleteTicket(id) {
+            if (!confirm('Deseja excluir este atendimento?')) return;
+            tickets = tickets.filter(t => t.id !== id);
+            saveToStorage();
+            renderBoard();
+            updateStats();
+        }
+
+        // Update Stats
+        function updateStats() {
+            const total = tickets.filter(t => t.status !== 'done').length;
+            const urgent = tickets.filter(t => 
+                t.status !== 'done' && (t.slaStatus === 'urgent' || t.slaStatus === 'breached')
+            ).length;
+            const progress = tickets.filter(t => t.status === 'progress').length;
+            const done = tickets.filter(t => t.status === 'done').length;
+            
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statUrgent').textContent = urgent;
+            document.getElementById('statProgress').textContent = progress;
+            document.getElementById('statDone').textContent = done;
+            
+            // Average time
+            const active = tickets.filter(t => t.status !== 'done');
+            if (active.length > 0) {
+                const avgSeconds = active.reduce((sum, t) => sum + t.elapsedTime, 0) / active.length;
+                const hours = Math.floor(avgSeconds / 3600);
+                const mins = Math.floor((avgSeconds % 3600) / 60);
+                document.getElementById('statAvgTime').textContent = 
+                    `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+            } else {
+                document.getElementById('statAvgTime').textContent = '00:00';
+            }
+        }
+
+        // Save to Storage
+        function saveToStorage() {
+            localStorage.setItem('techboard_tickets', JSON.stringify(tickets));
+        }
+
+        // Close modal on overlay click
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target.id === 'modal') closeModal();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+            if (e.ctrlKey && e.key === 'n') {
+                e.preventDefault();
+                openModal();
+            }
+        });
+    </script>
+</body>
+</html>
