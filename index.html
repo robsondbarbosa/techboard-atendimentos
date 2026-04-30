@@ -699,6 +699,257 @@
             border-radius: 12px;
             font-weight: 500;
         }
+
+        /* Notification Center */
+        .notification-center {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 380px;
+            max-height: 500px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            overflow: hidden;
+            display: none;
+        }
+
+        .notification-center.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-title {
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notification-badge {
+            background: var(--accent-urgent);
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .notification-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .notification-item.unread {
+            background: rgba(248, 81, 73, 0.05);
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .notification-icon.urgent {
+            background: rgba(248, 81, 73, 0.15);
+        }
+
+        .notification-icon.warning {
+            background: rgba(210, 153, 34, 0.15);
+        }
+
+        .notification-icon.success {
+            background: rgba(63, 185, 80, 0.15);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-text {
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 4px;
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .notification-empty {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px 20px;
+            min-width: 300px;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+            cursor: pointer;
+        }
+
+        .toast.urgent {
+            border-left: 4px solid var(--accent-urgent);
+        }
+
+        .toast.warning {
+            border-left: 4px solid var(--accent-warning);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--accent-secondary);
+        }
+
+        .toast-icon {
+            font-size: 24px;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .toast-message {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px;
+        }
+
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.2s;
+        }
+
+        .notification-bell:hover {
+            background: var(--bg-hover);
+        }
+
+        .notification-bell.active {
+            animation: bellShake 0.5s ease;
+        }
+
+        .notification-bell-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-urgent);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes bellShake {
+            0%, 100% { transform: rotate(0); }
+            10%, 30%, 50%, 70%, 90% { transform: rotate(-10deg); }
+            20%, 40%, 60%, 80% { transform: rotate(10deg); }
+        }
+
+        /* Sound toggle */
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            z-index: 100;
+            transition: all 0.2s;
+        }
+
+        .sound-toggle:hover {
+            background: var(--bg-hover);
+        }
+
+        .sound-toggle.muted {
+            opacity: 0.5;
+        }
     </style>
 </head>
 <body>
@@ -715,6 +966,10 @@
                 </div>
             </div>
             <div class="header-actions">
+                <button class="notification-bell" id="notificationBell" onclick="toggleNotificationCenter()" title="Notificações">
+                    🔔
+                    <span class="notification-bell-badge" id="notificationCount" style="display: none;">0</span>
+                </button>
                 <button class="btn btn-primary" onclick="openModal()">
                     <span>+</span> Novo Card
                 </button>
@@ -750,6 +1005,30 @@
             <!-- Columns will be rendered here -->
         </div>
     </div>
+
+    <!-- Notification Center -->
+    <div class="notification-center" id="notificationCenter">
+        <div class="notification-header">
+            <div class="notification-title">
+                🔔 Notificações
+                <span class="notification-badge" id="notificationBadge">0</span>
+            </div>
+            <button class="btn btn-sm btn-secondary" onclick="markAllAsRead()">Marcar lidas</button>
+        </div>
+        <div class="notification-list" id="notificationList">
+            <div class="notification-empty">
+                📭 Nenhuma notificação
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Sound Toggle -->
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Som de notificações">
+        🔊
+    </button>
 
     <!-- Modal -->
     <div class="modal-overlay" id="modal">
@@ -907,6 +1186,256 @@
         // Data
         let tickets = JSON.parse(localStorage.getItem('techboard_tickets')) || [];
         let editingId = null;
+        
+        // Notification System
+        let notifications = JSON.parse(localStorage.getItem('techboard_notifications')) || [];
+        let notifiedTickets = JSON.parse(localStorage.getItem('techboard_notified')) || {};
+        let soundEnabled = JSON.parse(localStorage.getItem('techboard_sound')) ?? true;
+        
+        // Audio context for beep
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playNotificationSound() {
+            if (!soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('techboard_sound', JSON.stringify(soundEnabled));
+            document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundToggle').classList.toggle('muted', !soundEnabled);
+        }
+        
+        // Initialize sound toggle
+        document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('soundToggle').classList.toggle('muted', !soundEnabled);
+        
+        // Check SLA and send notifications
+        function checkSLANotifications() {
+            const now = Date.now();
+            let newNotifications = false;
+            
+            tickets.forEach(ticket => {
+                if (ticket.status === 'done' || ticket.slaTime === 0) return;
+                
+                const slaSeconds = ticket.slaTime * 60;
+                const elapsed = Math.floor((now - ticket.startTime) / 1000);
+                const remaining = slaSeconds - elapsed;
+                
+                const ticketId = ticket.id;
+                const lastNotified = notifiedTickets[ticketId] || {};
+                
+                // Check breached (vencido)
+                if (remaining < 0 && !lastNotified.breached) {
+                    addNotification({
+                        type: 'urgent',
+                        title: '⏰ SLA Vencido!',
+                        message: `Chamado "${ticket.title}" está com SLA vencido!`,
+                        ticketId: ticketId,
+                        time: new Date().toISOString()
+                    });
+                    notifiedTickets[ticketId] = { ...lastNotified, breached: true };
+                    newNotifications = true;
+                    playNotificationSound();
+                }
+                // Check urgent (menos de 10 minutos)
+                else if (remaining > 0 && remaining <= 600 && !lastNotified.urgent) {
+                    addNotification({
+                        type: 'urgent',
+                        title: '⚠️ SLA Crítico!',
+                        message: `Chamado "${ticket.title}" tem menos de 10 minutos!`,
+                        ticketId: ticketId,
+                        time: new Date().toISOString()
+                    });
+                    notifiedTickets[ticketId] = { ...lastNotified, urgent: true };
+                    newNotifications = true;
+                    playNotificationSound();
+                }
+                // Check warning (menos de 30 minutos)
+                else if (remaining > 600 && remaining <= 1800 && !lastNotified.warning) {
+                    addNotification({
+                        type: 'warning',
+                        title: '⏱️ SLA em Alerta',
+                        message: `Chamado "${ticket.title}" tem menos de 30 minutos.`,
+                        ticketId: ticketId,
+                        time: new Date().toISOString()
+                    });
+                    notifiedTickets[ticketId] = { ...lastNotified, warning: true };
+                    newNotifications = true;
+                }
+                // Check half time (50% do tempo)
+                else if (remaining > 0 && elapsed >= slaSeconds * 0.5 && !lastNotified.halfTime) {
+                    addNotification({
+                        type: 'warning',
+                        title: '⏳ Metade do Tempo',
+                        message: `Chamado "${ticket.title}" já consumiu 50% do SLA.`,
+                        ticketId: ticketId,
+                        time: new Date().toISOString()
+                    });
+                    notifiedTickets[ticketId] = { ...lastNotified, halfTime: true };
+                    newNotifications = true;
+                }
+            });
+            
+            if (newNotifications) {
+                localStorage.setItem('techboard_notified', JSON.stringify(notifiedTickets));
+                updateNotificationUI();
+                showToastNotification();
+            }
+        }
+        
+        function addNotification(notification) {
+            notifications.unshift(notification);
+            // Keep only last 50 notifications
+            if (notifications.length > 50) {
+                notifications = notifications.slice(0, 50);
+            }
+            localStorage.setItem('techboard_notifications', JSON.stringify(notifications));
+        }
+        
+        function updateNotificationUI() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            const badge = document.getElementById('notificationCount');
+            const bellBadge = document.getElementById('notificationBadge');
+            
+            badge.textContent = unreadCount;
+            bellBadge.textContent = unreadCount;
+            badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+            
+            if (unreadCount > 0) {
+                document.getElementById('notificationBell').classList.add('active');
+                setTimeout(() => {
+                    document.getElementById('notificationBell').classList.remove('active');
+                }, 500);
+            }
+            
+            renderNotificationList();
+        }
+        
+        function renderNotificationList() {
+            const list = document.getElementById('notificationList');
+            
+            if (notifications.length === 0) {
+                list.innerHTML = '<div class="notification-empty">📭 Nenhuma notificação</div>';
+                return;
+            }
+            
+            list.innerHTML = notifications.map(n => `
+                <div class="notification-item ${n.read ? '' : 'unread'}" onclick="goToTicket('${n.ticketId}')">
+                    <div class="notification-icon ${n.type}">
+                        ${n.type === 'urgent' ? '🔴' : n.type === 'warning' ? '🟡' : '🟢'}
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-text"><strong>${n.title}</strong></div>
+                        <div class="notification-text">${n.message}</div>
+                        <div class="notification-time">${formatTimeAgo(n.time)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function formatTimeAgo(timeString) {
+            const date = new Date(timeString);
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000);
+            
+            if (diff < 60) return 'Agora';
+            if (diff < 3600) return `${Math.floor(diff / 60)}min atrás`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)}h atrás`;
+            return `${Math.floor(diff / 86400)}d atrás`;
+        }
+        
+        function toggleNotificationCenter() {
+            const center = document.getElementById('notificationCenter');
+            center.classList.toggle('active');
+        }
+        
+        function markAllAsRead() {
+            notifications.forEach(n => n.read = true);
+            localStorage.setItem('techboard_notifications', JSON.stringify(notifications));
+            updateNotificationUI();
+        }
+        
+        function goToTicket(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                // Mark notification as read
+                notifications.forEach(n => {
+                    if (n.ticketId === ticketId) n.read = true;
+                });
+                localStorage.setItem('techboard_notifications', JSON.stringify(notifications));
+                updateNotificationUI();
+                
+                // Close notification center
+                document.getElementById('notificationCenter').classList.remove('active');
+                
+                // Highlight the ticket card
+                const card = document.querySelector(`[data-id="${ticketId}"]`);
+                if (card) {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    card.style.animation = 'pulse 1s ease';
+                    setTimeout(() => {
+                        card.style.animation = '';
+                    }, 1000);
+                }
+            }
+        }
+        
+        function showToastNotification() {
+            const unread = notifications.filter(n => !n.read);
+            if (unread.length === 0) return;
+            
+            const latest = unread[0];
+            const container = document.getElementById('toastContainer');
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${latest.type}`;
+            toast.innerHTML = `
+                <div class="toast-icon">${latest.type === 'urgent' ? '🔴' : '🟡'}</div>
+                <div class="toast-content">
+                    <div class="toast-title">${latest.title}</div>
+                    <div class="toast-message">${latest.message}</div>
+                </div>
+                <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+            `;
+            
+            toast.onclick = (e) => {
+                if (e.target.classList.contains('toast-close')) return;
+                goToTicket(latest.ticketId);
+                toast.remove();
+            };
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+        
+        // Close notification center when clicking outside
+        document.addEventListener('click', (e) => {
+            const center = document.getElementById('notificationCenter');
+            const bell = document.getElementById('notificationBell');
+            if (!center.contains(e.target) && !bell.contains(e.target)) {
+                center.classList.remove('active');
+            }
+        });
 
         const columns = [
             { id: 'backlog', title: '⏳ Aguardando', color: 'backlog' },
@@ -919,7 +1448,9 @@
         document.addEventListener('DOMContentLoaded', () => {
             renderBoard();
             updateStats();
+            updateNotificationUI();
             setInterval(updateTimers, 1000);
+            setInterval(checkSLANotifications, 10000); // Check every 10 seconds
             
             // Search
             document.getElementById('searchInput').addEventListener('input', (e) => {
