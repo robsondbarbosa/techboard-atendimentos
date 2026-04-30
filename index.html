@@ -796,13 +796,28 @@
                         <div class="form-group">
                             <label class="form-label">SLA (Tempo Limite)</label>
                             <select class="form-select" id="slaTime">
-                                <option value="30">30 minutos</option>
-                                <option value="60">1 hora</option>
-                                <option value="120" selected>2 horas</option>
-                                <option value="240">4 horas</option>
-                                <option value="480">8 horas</option>
-                                <option value="1440">24 horas</option>
-                                <option value="0">⏸️ Indeterminado</option>
+                                <optgroup label="Minutos">
+                                    <option value="30">30 minutos</option>
+                                    <option value="60">1 hora</option>
+                                </optgroup>
+                                <optgroup label="Horas">
+                                    <option value="120" selected>2 horas</option>
+                                    <option value="240">4 horas</option>
+                                    <option value="480">8 horas</option>
+                                    <option value="720">12 horas</option>
+                                </optgroup>
+                                <optgroup label="Dias">
+                                    <option value="1440">1 dia (24h)</option>
+                                    <option value="2880">2 dias (48h)</option>
+                                    <option value="4320">3 dias (72h)</option>
+                                    <option value="10080">7 dias</option>
+                                    <option value="14400">10 dias</option>
+                                    <option value="21600">15 dias</option>
+                                    <option value="43200">30 dias</option>
+                                </optgroup>
+                                <optgroup label="Especial">
+                                    <option value="0">⏸️ Indeterminado</option>
+                                </optgroup>
                             </select>
                             <small style="color: var(--text-muted); font-size: 11px; display: block; margin-top: 6px;">
                                 ℹ️ Indeterminado = Sem prazo definido (projetos, análises complexas)
@@ -843,14 +858,28 @@
                 <div class="form-group">
                     <label class="form-label">Adicionar Tempo Extra</label>
                     <select class="form-select" id="extendTime">
-                        <option value="30">+ 30 minutos</option>
-                        <option value="60">+ 1 hora</option>
-                        <option value="120" selected>+ 2 horas</option>
-                        <option value="240">+ 4 horas</option>
-                        <option value="480">+ 8 horas</option>
-                        <option value="1440">+ 24 horas</option>
-                        <option value="2880">+ 48 horas</option>
-                        <option value="0">⏸️ Tornar Indeterminado</option>
+                        <optgroup label="Minutos">
+                            <option value="30">+ 30 minutos</option>
+                            <option value="60">+ 1 hora</option>
+                        </optgroup>
+                        <optgroup label="Horas">
+                            <option value="120" selected>+ 2 horas</option>
+                            <option value="240">+ 4 horas</option>
+                            <option value="480">+ 8 horas</option>
+                            <option value="720">+ 12 horas</option>
+                        </optgroup>
+                        <optgroup label="Dias">
+                            <option value="1440">+ 1 dia</option>
+                            <option value="2880">+ 2 dias</option>
+                            <option value="4320">+ 3 dias</option>
+                            <option value="10080">+ 7 dias</option>
+                            <option value="14400">+ 10 dias</option>
+                            <option value="21600">+ 15 dias</option>
+                            <option value="43200">+ 30 dias</option>
+                        </optgroup>
+                        <optgroup label="Especial">
+                            <option value="0">⏸️ Tornar Indeterminado</option>
+                        </optgroup>
                     </select>
                     <small id="indeterminateHelp" style="color: var(--text-muted); font-size: 11px; display: none; margin-top: 6px;">
                         ⚠️ O chamado ficará sem prazo definido
@@ -945,12 +974,19 @@
             }
             if (seconds < 0) {
                 const abs = Math.abs(seconds);
-                const hours = Math.floor(abs / 3600);
+                const days = Math.floor(abs / 86400);
+                const hours = Math.floor((abs % 86400) / 3600);
                 const mins = Math.floor((abs % 3600) / 60);
-                return `+${hours}h ${mins}m`;
+                if (days > 0) return `+${days}d ${hours}h`;
+                if (hours > 0) return `+${hours}h ${mins}m`;
+                return `+${mins}m`;
             }
-            const hours = Math.floor(seconds / 3600);
+            
+            const days = Math.floor(seconds / 86400);
+            const hours = Math.floor((seconds % 86400) / 3600);
             const mins = Math.floor((seconds % 3600) / 60);
+            
+            if (days > 0) return `${days}d ${hours}h`;
             if (hours > 0) return `${hours}h ${mins}m`;
             return `${mins}m`;
         }
@@ -1252,10 +1288,16 @@
             if (ticket.slaTime === 0) {
                 document.getElementById('currentSlaDisplay').textContent = '⏸️ Indeterminado (sem prazo)';
             } else {
-                const currentHours = Math.floor(ticket.slaTime / 60);
+                const currentDays = Math.floor(ticket.slaTime / 1440);
+                const currentHours = Math.floor((ticket.slaTime % 1440) / 60);
                 const currentMins = ticket.slaTime % 60;
-                document.getElementById('currentSlaDisplay').textContent = 
-                    `${currentHours}h ${currentMins > 0 ? currentMins + 'min' : ''}`;
+                
+                let timeStr = '';
+                if (currentDays > 0) timeStr += `${currentDays}d `;
+                if (currentHours > 0) timeStr += `${currentHours}h `;
+                if (currentMins > 0) timeStr += `${currentMins}min`;
+                
+                document.getElementById('currentSlaDisplay').textContent = timeStr.trim();
             }
             
             // Calcular preview inicial
@@ -1289,11 +1331,38 @@
                 const mins = newTotal % 60;
                 
                 if (ticket.slaTime === 0) {
+                    const newTotalDays = Math.floor(newTotal / 1440);
+                    const newTotalHours = Math.floor((newTotal % 1440) / 60);
+                    const newTotalMins = newTotal % 60;
+                    
+                    let timeStr = '';
+                    if (newTotalDays > 0) timeStr += `${newTotalDays}d `;
+                    if (newTotalHours > 0) timeStr += `${newTotalHours}h `;
+                    if (newTotalMins > 0) timeStr += `${newTotalMins}min`;
+                    
                     document.getElementById('newSlaDisplay').textContent = 
-                        `${hours}h ${mins > 0 ? mins + 'min' : ''} (definido novo prazo)`;
+                        `${timeStr.trim()} (definido novo prazo)`;
                 } else {
+                    const extraDays = Math.floor(extraMinutes / 1440);
+                    const extraHours = Math.floor((extraMinutes % 1440) / 60);
+                    const extraMins = extraMinutes % 60;
+                    
+                    let extraStr = '';
+                    if (extraDays > 0) extraStr += `${extraDays}d `;
+                    if (extraHours > 0) extraStr += `${extraHours}h `;
+                    if (extraMins > 0) extraStr += `${extraMins}min`;
+                    
+                    const newTotalDays = Math.floor(newTotal / 1440);
+                    const newTotalHours = Math.floor((newTotal % 1440) / 60);
+                    const newTotalMins = newTotal % 60;
+                    
+                    let totalStr = '';
+                    if (newTotalDays > 0) totalStr += `${newTotalDays}d `;
+                    if (newTotalHours > 0) totalStr += `${newTotalHours}h `;
+                    if (newTotalMins > 0) totalStr += `${newTotalMins}min`;
+                    
                     document.getElementById('newSlaDisplay').textContent = 
-                        `${hours}h ${mins > 0 ? mins + 'min' : ''} (${extraMinutes}min adicionados)`;
+                        `${totalStr.trim()} (+${extraStr.trim()})`;
                 }
             }
         }
