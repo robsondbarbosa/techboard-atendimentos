@@ -638,6 +638,44 @@
             opacity: 0.9;
             transform: rotate(3deg);
         }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+
+        /* Extended SLA Indicator */
+        .sla-extended {
+            border-left: 4px solid #a371f7 !important;
+        }
+
+        .extension-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            background: rgba(163, 113, 247, 0.2);
+            color: #a371f7;
+            font-size: 11px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
     </style>
 </head>
 <body>
@@ -755,6 +793,53 @@
                     <button type="submit" class="btn btn-primary">Salvar</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal Estender Tempo -->
+    <div class="modal-overlay" id="modalExtend">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">⏱️ Estender Tempo de Atendimento</h3>
+                <button class="modal-close" onclick="closeExtendModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="extendTicketId">
+                
+                <div class="form-group">
+                    <label class="form-label">Tempo Atual</label>
+                    <div id="currentSlaDisplay" style="padding: 12px; background: var(--bg-primary); border-radius: 6px; font-family: 'JetBrains Mono', monospace;">
+                        -
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Adicionar Tempo Extra</label>
+                    <select class="form-select" id="extendTime">
+                        <option value="30">+ 30 minutos</option>
+                        <option value="60">+ 1 hora</option>
+                        <option value="120" selected>+ 2 horas</option>
+                        <option value="240">+ 4 horas</option>
+                        <option value="480">+ 8 horas</option>
+                        <option value="1440">+ 24 horas</option>
+                        <option value="2880">+ 48 horas</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Motivo da Extensão</label>
+                    <textarea class="form-textarea" id="extendReason" rows="3" placeholder="Ex: Cliente solicitou análise mais detalhada, necessário contato com fornecedor..."></textarea>
+                </div>
+
+                <div id="extendPreview" style="padding: 12px; background: rgba(88, 166, 255, 0.1); border-radius: 6px; margin-top: 16px;">
+                    <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 4px;">Novo tempo total:</div>
+                    <div id="newSlaDisplay" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--accent-primary);">-</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeExtendModal()">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="saveExtendTime()">Estender Tempo</button>
+            </div>
         </div>
     </div>
 
@@ -912,9 +997,21 @@
             let cardClass = ticket.slaStatus === 'breached' || ticket.slaStatus === 'urgent' ? 'urgent' :
                            ticket.slaStatus === 'warning' ? 'warning' : 'normal';
             
-            let timerClass = cardClass;
+            // Adicionar classe se foi estendido
+            if (ticket.extensions && ticket.extensions.length > 0) {
+                cardClass += ' sla-extended';
+            }
+            
+            let timerClass = ticket.slaStatus === 'breached' || ticket.slaStatus === 'urgent' ? 'urgent' :
+                            ticket.slaStatus === 'warning' ? 'warning' : 'normal';
+            
             let progressColor = ticket.slaStatus === 'breached' ? 'var(--accent-urgent)' :
                                ticket.slaStatus === 'warning' ? 'var(--accent-warning)' : 'var(--accent-secondary)';
+            
+            // Badge de extensão
+            const extensionBadge = (ticket.extensions && ticket.extensions.length > 0) 
+                ? `<span class="extension-badge" title="${ticket.extensions.length}x estendido">⏱️+${ticket.extensions.length}</span>` 
+                : '';
             
             return `
                 <div class="card ${cardClass}" draggable="true" ondragstart="drag(event, '${ticket.id}')" data-id="${ticket.id}">
@@ -933,6 +1030,7 @@
                         <span class="card-tag category">
                             ${category.icon} ${category.label}
                         </span>
+                        ${extensionBadge}
                     </div>
                     <div class="sla-progress">
                         <div class="sla-header">
@@ -949,6 +1047,7 @@
                             <span>${ticket.client}</span>
                         </div>
                         <div class="card-actions">
+                            <button class="card-btn" onclick="extendTime('${ticket.id}')" title="Estender Tempo">⏱️+</button>
                             <button class="card-btn" onclick="editTicket('${ticket.id}')" title="Editar">✏️</button>
                             <button class="card-btn delete" onclick="deleteTicket('${ticket.id}')" title="Excluir">🗑️</button>
                         </div>
@@ -1080,6 +1179,121 @@
             renderBoard();
             updateStats();
         }
+
+        // Extend Time Functions
+        // ======================
+        function extendTime(id) {
+            const ticket = tickets.find(t => t.id === id);
+            if (!ticket) return;
+            
+            document.getElementById('extendTicketId').value = id;
+            
+            // Mostrar tempo atual
+            const currentHours = Math.floor(ticket.slaTime / 60);
+            const currentMins = ticket.slaTime % 60;
+            document.getElementById('currentSlaDisplay').textContent = 
+                `${currentHours}h ${currentMins > 0 ? currentMins + 'min' : ''}`;
+            
+            // Calcular preview inicial
+            updateExtendPreview();
+            
+            document.getElementById('modalExtend').classList.add('active');
+        }
+
+        function closeExtendModal() {
+            document.getElementById('modalExtend').classList.remove('active');
+            document.getElementById('extendReason').value = '';
+        }
+
+        function updateExtendPreview() {
+            const ticketId = document.getElementById('extendTicketId').value;
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+            
+            const extraMinutes = parseInt(document.getElementById('extendTime').value);
+            const newTotal = ticket.slaTime + extraMinutes;
+            
+            const hours = Math.floor(newTotal / 60);
+            const mins = newTotal % 60;
+            
+            document.getElementById('newSlaDisplay').textContent = 
+                `${hours}h ${mins > 0 ? mins + 'min' : ''} (${extraMinutes}min adicionados)`;
+        }
+
+        function saveExtendTime() {
+            const ticketId = document.getElementById('extendTicketId').value;
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+            
+            const extraMinutes = parseInt(document.getElementById('extendTime').value);
+            const reason = document.getElementById('extendReason').value;
+            
+            if (!reason.trim()) {
+                alert('Por favor, informe o motivo da extensão.');
+                return;
+            }
+            
+            // Salvar histórico de extensões
+            if (!ticket.extensions) ticket.extensions = [];
+            ticket.extensions.push({
+                date: new Date().toISOString(),
+                extraTime: extraMinutes,
+                reason: reason,
+                previousSla: ticket.slaTime
+            });
+            
+            // Atualizar SLA
+            ticket.slaTime += extraMinutes;
+            
+            // Recalcular status
+            const slaSeconds = ticket.slaTime * 60;
+            const remaining = slaSeconds - ticket.elapsedTime;
+            
+            if (remaining < 0) {
+                ticket.slaStatus = 'breached';
+            } else if (remaining < 600) {
+                ticket.slaStatus = 'urgent';
+            } else if (remaining < 1800) {
+                ticket.slaStatus = 'warning';
+            } else {
+                ticket.slaStatus = 'normal';
+            }
+            
+            saveToStorage();
+            closeExtendModal();
+            renderBoard();
+            updateStats();
+            
+            // Feedback visual
+            showNotification(`⏱️ Tempo estendido em ${extraMinutes} minutos!`);
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--accent-primary);
+                color: white;
+                padding: 16px 24px;
+                border-radius: 8px;
+                font-weight: 500;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            `;
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => {
+                notif.style.animation = 'fadeOut 0.3s ease';
+                setTimeout(() => notif.remove(), 300);
+            }, 3000);
+        }
+
+        // Atualizar preview quando mudar o select
+        document.getElementById('extendTime')?.addEventListener('change', updateExtendPreview);
 
         // Update Stats
         function updateStats() {
