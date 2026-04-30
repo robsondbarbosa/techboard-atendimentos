@@ -676,6 +676,29 @@
             border-radius: 12px;
             font-weight: 500;
         }
+
+        /* Indeterminate SLA */
+        .card.indeterminate {
+            border-left: 4px solid #888 !important;
+            opacity: 0.9;
+        }
+
+        .card-timer.indeterminate {
+            background: rgba(136, 136, 136, 0.15);
+            color: #888;
+        }
+
+        .indeterminate-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            background: rgba(136, 136, 136, 0.2);
+            color: #888;
+            font-size: 11px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
     </style>
 </head>
 <body>
@@ -779,7 +802,11 @@
                                 <option value="240">4 horas</option>
                                 <option value="480">8 horas</option>
                                 <option value="1440">24 horas</option>
+                                <option value="0">⏸️ Indeterminado</option>
                             </select>
+                            <small style="color: var(--text-muted); font-size: 11px; display: block; margin-top: 6px;">
+                                ℹ️ Indeterminado = Sem prazo definido (projetos, análises complexas)
+                            </small>
                         </div>
                     </div>
 
@@ -823,7 +850,11 @@
                         <option value="480">+ 8 horas</option>
                         <option value="1440">+ 24 horas</option>
                         <option value="2880">+ 48 horas</option>
+                        <option value="0">⏸️ Tornar Indeterminado</option>
                     </select>
+                    <small id="indeterminateHelp" style="color: var(--text-muted); font-size: 11px; display: none; margin-top: 6px;">
+                        ⚠️ O chamado ficará sem prazo definido
+                    </small>
                 </div>
 
                 <div class="form-group">
@@ -873,7 +904,7 @@
             let changed = false;
             
             tickets.forEach(ticket => {
-                if (ticket.status !== 'done') {
+                if (ticket.status !== 'done' && ticket.slaTime > 0) {
                     const elapsed = Math.floor((now - ticket.startTime) / 1000);
                     ticket.elapsedTime = elapsed;
                     
@@ -909,6 +940,9 @@
         }
 
         function formatRemaining(seconds) {
+            if (seconds === 0 || seconds === null || seconds === undefined) {
+                return '⏸️ Indeterminado';
+            }
             if (seconds < 0) {
                 const abs = Math.abs(seconds);
                 const hours = Math.floor(abs / 3600);
@@ -989,12 +1023,14 @@
 
         // Render Card
         function renderCard(ticket) {
+            const isIndeterminate = ticket.slaTime === 0;
             const slaSeconds = ticket.slaTime * 60;
-            const remaining = slaSeconds - ticket.elapsedTime;
-            const progress = Math.min(100, (ticket.elapsedTime / slaSeconds) * 100);
+            const remaining = isIndeterminate ? 0 : slaSeconds - ticket.elapsedTime;
+            const progress = isIndeterminate ? 0 : Math.min(100, (ticket.elapsedTime / slaSeconds) * 100);
             const category = getCategoryInfo(ticket.category);
             
-            let cardClass = ticket.slaStatus === 'breached' || ticket.slaStatus === 'urgent' ? 'urgent' :
+            let cardClass = isIndeterminate ? 'indeterminate' :
+                           ticket.slaStatus === 'breached' || ticket.slaStatus === 'urgent' ? 'urgent' :
                            ticket.slaStatus === 'warning' ? 'warning' : 'normal';
             
             // Adicionar classe se foi estendido
@@ -1002,10 +1038,12 @@
                 cardClass += ' sla-extended';
             }
             
-            let timerClass = ticket.slaStatus === 'breached' || ticket.slaStatus === 'urgent' ? 'urgent' :
+            let timerClass = isIndeterminate ? 'indeterminate' :
+                            ticket.slaStatus === 'breached' || ticket.slaStatus === 'urgent' ? 'urgent' :
                             ticket.slaStatus === 'warning' ? 'warning' : 'normal';
             
-            let progressColor = ticket.slaStatus === 'breached' ? 'var(--accent-urgent)' :
+            let progressColor = isIndeterminate ? '#888' :
+                               ticket.slaStatus === 'breached' ? 'var(--accent-urgent)' :
                                ticket.slaStatus === 'warning' ? 'var(--accent-warning)' : 'var(--accent-secondary)';
             
             // Badge de extensão
@@ -1013,12 +1051,17 @@
                 ? `<span class="extension-badge" title="${ticket.extensions.length}x estendido">⏱️+${ticket.extensions.length}</span>` 
                 : '';
             
+            // Badge indeterminado
+            const indeterminateBadge = isIndeterminate 
+                ? `<span class="indeterminate-badge" title="Sem prazo definido">⏸️ Indeterminado</span>` 
+                : '';
+            
             return `
                 <div class="card ${cardClass}" draggable="true" ondragstart="drag(event, '${ticket.id}')" data-id="${ticket.id}">
                     <div class="card-header">
                         <span class="card-id">#${ticket.id.toString().slice(-4)}</span>
                         <span class="card-timer ${timerClass}">
-                            ⏱ ${formatRemaining(remaining)}
+                            ${isIndeterminate ? '⏸️' : '⏱'} ${formatRemaining(remaining)}
                         </span>
                     </div>
                     <div class="card-title">${ticket.title}</div>
@@ -1030,8 +1073,20 @@
                         <span class="card-tag category">
                             ${category.icon} ${category.label}
                         </span>
+                        ${indeterminateBadge}
                         ${extensionBadge}
                     </div>
+                    ${isIndeterminate ? `
+                    <div class="sla-progress" style="opacity: 0.5;">
+                        <div class="sla-header">
+                            <span>SLA</span>
+                            <span>⏸️ Sem prazo</span>
+                        </div>
+                        <div class="sla-bar">
+                            <div class="sla-fill" style="width: 100%; background: #888; opacity: 0.3;"></div>
+                        </div>
+                    </div>
+                    ` : `
                     <div class="sla-progress">
                         <div class="sla-header">
                             <span>SLA</span>
@@ -1041,6 +1096,7 @@
                             <div class="sla-fill" style="width: ${progress}%; background: ${progressColor}"></div>
                         </div>
                     </div>
+                    `}
                     <div class="card-footer">
                         <div class="card-client">
                             <div class="card-avatar">${ticket.client.charAt(0).toUpperCase()}</div>
@@ -1133,6 +1189,10 @@
                 const ticket = tickets.find(t => t.id === editingId);
                 if (ticket) {
                     Object.assign(ticket, ticketData);
+                    // Se for indeterminado, definir status especial
+                    if (ticket.slaTime === 0) {
+                        ticket.slaStatus = 'indeterminate';
+                    }
                 }
             } else {
                 const newTicket = {
@@ -1141,7 +1201,7 @@
                     status: document.getElementById('ticketStatus').value,
                     startTime: Date.now(),
                     elapsedTime: 0,
-                    slaStatus: 'normal'
+                    slaStatus: ticketData.slaTime === 0 ? 'indeterminate' : 'normal'
                 };
                 tickets.push(newTicket);
             }
@@ -1189,10 +1249,14 @@
             document.getElementById('extendTicketId').value = id;
             
             // Mostrar tempo atual
-            const currentHours = Math.floor(ticket.slaTime / 60);
-            const currentMins = ticket.slaTime % 60;
-            document.getElementById('currentSlaDisplay').textContent = 
-                `${currentHours}h ${currentMins > 0 ? currentMins + 'min' : ''}`;
+            if (ticket.slaTime === 0) {
+                document.getElementById('currentSlaDisplay').textContent = '⏸️ Indeterminado (sem prazo)';
+            } else {
+                const currentHours = Math.floor(ticket.slaTime / 60);
+                const currentMins = ticket.slaTime % 60;
+                document.getElementById('currentSlaDisplay').textContent = 
+                    `${currentHours}h ${currentMins > 0 ? currentMins + 'min' : ''}`;
+            }
             
             // Calcular preview inicial
             updateExtendPreview();
@@ -1203,6 +1267,7 @@
         function closeExtendModal() {
             document.getElementById('modalExtend').classList.remove('active');
             document.getElementById('extendReason').value = '';
+            document.getElementById('indeterminateHelp').style.display = 'none';
         }
 
         function updateExtendPreview() {
@@ -1211,13 +1276,26 @@
             if (!ticket) return;
             
             const extraMinutes = parseInt(document.getElementById('extendTime').value);
-            const newTotal = ticket.slaTime + extraMinutes;
             
-            const hours = Math.floor(newTotal / 60);
-            const mins = newTotal % 60;
-            
-            document.getElementById('newSlaDisplay').textContent = 
-                `${hours}h ${mins > 0 ? mins + 'min' : ''} (${extraMinutes}min adicionados)`;
+            // Mostrar/aviso sobre indeterminado
+            const helpText = document.getElementById('indeterminateHelp');
+            if (extraMinutes === 0) {
+                helpText.style.display = 'block';
+                document.getElementById('newSlaDisplay').textContent = '⏸️ Indeterminado (sem prazo definido)';
+            } else {
+                helpText.style.display = 'none';
+                const newTotal = ticket.slaTime + extraMinutes;
+                const hours = Math.floor(newTotal / 60);
+                const mins = newTotal % 60;
+                
+                if (ticket.slaTime === 0) {
+                    document.getElementById('newSlaDisplay').textContent = 
+                        `${hours}h ${mins > 0 ? mins + 'min' : ''} (definido novo prazo)`;
+                } else {
+                    document.getElementById('newSlaDisplay').textContent = 
+                        `${hours}h ${mins > 0 ? mins + 'min' : ''} (${extraMinutes}min adicionados)`;
+                }
+            }
         }
 
         function saveExtendTime() {
@@ -1243,20 +1321,26 @@
             });
             
             // Atualizar SLA
-            ticket.slaTime += extraMinutes;
-            
-            // Recalcular status
-            const slaSeconds = ticket.slaTime * 60;
-            const remaining = slaSeconds - ticket.elapsedTime;
-            
-            if (remaining < 0) {
-                ticket.slaStatus = 'breached';
-            } else if (remaining < 600) {
-                ticket.slaStatus = 'urgent';
-            } else if (remaining < 1800) {
-                ticket.slaStatus = 'warning';
+            if (extraMinutes === 0) {
+                // Tornar indeterminado
+                ticket.slaTime = 0;
+                ticket.slaStatus = 'indeterminate';
             } else {
-                ticket.slaStatus = 'normal';
+                ticket.slaTime += extraMinutes;
+                
+                // Recalcular status
+                const slaSeconds = ticket.slaTime * 60;
+                const remaining = slaSeconds - ticket.elapsedTime;
+                
+                if (remaining < 0) {
+                    ticket.slaStatus = 'breached';
+                } else if (remaining < 600) {
+                    ticket.slaStatus = 'urgent';
+                } else if (remaining < 1800) {
+                    ticket.slaStatus = 'warning';
+                } else {
+                    ticket.slaStatus = 'normal';
+                }
             }
             
             saveToStorage();
@@ -1265,7 +1349,11 @@
             updateStats();
             
             // Feedback visual
-            showNotification(`⏱️ Tempo estendido em ${extraMinutes} minutos!`);
+            if (extraMinutes === 0) {
+                showNotification('⏸️ Chamado tornado indeterminado (sem prazo)!');
+            } else {
+                showNotification(`⏱️ Tempo estendido em ${extraMinutes} minutos!`);
+            }
         }
 
         function showNotification(message) {
